@@ -1,19 +1,27 @@
 package com.example.service.domain.dailyApplicaion;
 
 import com.example.service.domain.daily.Daily;
+import com.example.service.domain.daily.domain.evnet.DailyCreatedEvent;
 import com.example.service.domain.daily.dto.DailyCreateRequestDTO;
 import com.example.service.domain.daily.DailyRepository;
 import com.example.service.domain.daily.DailyService;
 import com.example.service.domain.daily.dto.DailyCreateResponse;
 import com.example.service.domain.dailyImage.DailyImageService;
+import com.example.service.domain.expo.ExpoService;
+import com.example.service.domain.groupMember.GroupMemberResponse;
+import com.example.service.domain.groupMember.GroupMemberService;
 import com.example.service.domain.log.ActivityLog;
 import com.example.service.domain.log.ActivityLogService;
 import com.example.service.domain.log.LogAction;
+import com.example.service.domain.userSummary.UserSummary;
+import com.example.service.domain.userSummary.UserSummaryRepository;
+import com.example.service.domain.userSummary.UserSummaryService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;      // ✅ Spring Data
 import org.springframework.data.domain.Pageable;  // ✅ Spring Data
@@ -31,6 +39,10 @@ public class DailyApplicationServiceImpl implements DailyApplicationService {
     private final DailyRepository dailyRepository;
     private final ActivityLogService activityLogService;
     private final ObjectMapper objectMapper;
+    private final UserSummaryService userSummaryService;
+    private final GroupMemberService groupMemberService;
+    private final ExpoService expoService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     @Override
@@ -57,6 +69,15 @@ public class DailyApplicationServiceImpl implements DailyApplicationService {
                     .build());
 
             log.info("일상 생성 완료 - dailyId: {}", daily.getId());
+
+//            List<GroupMemberResponse> groupMemberList  = groupMemberService.getGroupMemberList(daily.getGroupId());
+//            List<String> userIds = groupMemberList.stream().map(GroupMemberResponse::getUserId).toList();
+//            List<String> filtered = userIds.stream().filter(id -> !id.equals(userId)).toList();
+//            UserSummary userSummary = userSummaryService.getUserSummaryByUserId(userId);
+//            expoService.sendPUshBatch(userSummaryService.findUserPushTokens(userIds),daily.getId(),userSummary.getNickname());
+
+            eventPublisher.publishEvent(new DailyCreatedEvent(daily.getId(), daily.getGroupId(),userId));
+
             return DailyCreateResponse.from(daily);
 
         } catch (Exception e) {

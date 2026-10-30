@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -38,10 +39,22 @@ public class UserSummaryServiceImpl implements UserSummaryService {
         return  userSummaryRepository.existsByPhoneNumber(phoneNumber);
     }
 
+    @Transactional
     @Override
     public void updatePushToken(String userId, String pushToken) {
         UserSummary userSummary = userSummaryRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found: " + userId));
         userSummary.setPushToken(pushToken);
     }
+
+    @Override
+    public List<String> findUserPushTokens(List<String> userIds) {
+        return userSummaryRepository.findPushTokensByUserIds(userIds);
+    }
+
+    @Override
+    public UserSummary getUserSummaryByUserId(String userId) {
+        return userSummaryRepository.findById(userId).orElseThrow();
+    }
+
 }

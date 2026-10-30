@@ -1,11 +1,14 @@
 package com.example.service.domain.dailyComment;
 
+import com.example.service.domain.daily.Daily;
 import com.example.service.domain.daily.DailyRepository;
+import com.example.service.domain.daily.domain.evnet.DailyCommentCreatedEvent;
 import com.example.service.domain.userSummary.UserSummary;
 import com.example.service.domain.userSummary.UserSummaryRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +22,7 @@ public class DailyCommentServiceImpl implements DailyCommentService{
     private final DailyRepository dailyRepository;
     private final DailyCommentRepository dailyCommentRepository;
     private final UserSummaryRepository userSummaryRepository;
-
+    private final ApplicationEventPublisher eventPublisher;
     @Override
     public List<DailyCommentResponseDTO> getComments(Long dailyId, String userId) {
         return dailyCommentRepository.findCommentsByDailyId(dailyId)
@@ -36,9 +39,12 @@ public class DailyCommentServiceImpl implements DailyCommentService{
                         .build())
                 .toList();
     }
-
+    @Transactional
     @Override
     public DailyCommentResponseDTO createComment(Long dailyId, DailyCommentCreateRequestDTO requestDTO, String userId) {
+        Daily daily = dailyRepository.findById(dailyId)
+                .orElseThrow(() -> new EntityNotFoundException("일상을 찾을 수 없습니다."));
+
        DailyComment comment = DailyComment.builder()
                .dailyId(dailyId)
                .userId(userId)
@@ -48,6 +54,8 @@ public class DailyCommentServiceImpl implements DailyCommentService{
                .build();
        DailyComment saved = dailyCommentRepository.save(comment);
 
+        eventPublisher.publishEvent(new DailyCommentCreatedEvent(
+                dailyId, daily.getGroupId(), saved.getId(), userId));
         return DailyCommentResponseDTO.builder()
                 .id(saved.getId())
                 .userId(saved.getUserId())

@@ -57,7 +57,7 @@ public class UserSummaryController {
         return ResponseEntity.ok(user);
     }
 
-    @PostMapping("/api/push-token")
+    @PostMapping("/api/users/push-token")
     public ResponseEntity<CommonResponse<Void>> savePushToken(
             @AuthenticationPrincipal String userId,
             @RequestBody UserSummaryPushTokenRequestDTO requestDTO){
