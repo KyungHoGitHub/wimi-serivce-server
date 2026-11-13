@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 @RequiredArgsConstructor
 public enum SuccessCode {
 
+
     DAILY_CREATED(HttpStatus.CREATED,"일상이 성공적으로 생성되었습니다."),
     SMS_SEND(HttpStatus.OK , "sms 인증코드 발송이 성공적으로 처리 되었습니다."),
     SMS_VARIFY(HttpStatus.OK, "sms 인증코드 검증 성공");
