@@ -1,4 +1,4 @@
-package com.example.service.domain.place;
+package com.example.service.domain.travel.place;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;

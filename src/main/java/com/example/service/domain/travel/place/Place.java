@@ -1,7 +1,7 @@
-package com.example.service.domain.place;
+package com.example.service.domain.travel.place;
 
 import com.example.service.common.entity.BaseTimeEntity;
-import com.example.service.domain.region.Region;
+import com.example.service.domain.travel.region.Region;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

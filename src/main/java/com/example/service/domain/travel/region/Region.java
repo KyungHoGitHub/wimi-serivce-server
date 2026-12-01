@@ -1,4 +1,4 @@
-package com.example.service.domain.region;
+package com.example.service.domain.travel.region;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;

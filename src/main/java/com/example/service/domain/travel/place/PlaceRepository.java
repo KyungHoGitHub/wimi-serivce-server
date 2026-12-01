@@ -1,4 +1,4 @@
-package com.example.service.domain.place;
+package com.example.service.domain.travel.place;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

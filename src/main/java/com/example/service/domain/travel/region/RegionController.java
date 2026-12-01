@@ -1,4 +1,4 @@
-package com.example.service.domain.region;
+package com.example.service.domain.travel.region;
 
 import com.example.service.common.response.CommonResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,7 +20,7 @@ public class RegionController {
 
     private final RegionService regionService;
 
-    @Operation(summary = "지역 목록 조회", description= "ㅈ노출 중인 지역을 정렬 순서대로 반환한다.")
+    @Operation(summary = "지역 목록 조회", description= "노출 중인 지역을 정렬 순서대로 반환한다.")
     @GetMapping()
     public ResponseEntity<CommonResponse<List<RegionResponseDTO>>> getRegionList(){
         return ResponseEntity.status(HttpStatus.OK)

@@ -25,8 +25,8 @@ public class CalendarEvent {
 
     private String color;
 
-    @Column(name="created_by")
-    private String createdBy;
+    @Column(name="user_id")
+    private String userId;
 
     @CreationTimestamp
     @Column(name="created_at")

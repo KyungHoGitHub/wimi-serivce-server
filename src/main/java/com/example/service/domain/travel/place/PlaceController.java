@@ -1,4 +1,4 @@
-package com.example.service.domain.place;
+package com.example.service.domain.travel.place;
 
 import com.example.service.common.response.CommonResponse;
 import io.swagger.v3.oas.annotations.Operation;

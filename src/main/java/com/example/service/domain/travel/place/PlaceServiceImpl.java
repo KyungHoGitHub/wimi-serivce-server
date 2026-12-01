@@ -1,7 +1,7 @@
-package com.example.service.domain.place;
+package com.example.service.domain.travel.place;
 
-import com.example.service.domain.region.Region;
-import com.example.service.domain.region.RegionService;
+import com.example.service.domain.travel.region.Region;
+import com.example.service.domain.travel.region.RegionService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

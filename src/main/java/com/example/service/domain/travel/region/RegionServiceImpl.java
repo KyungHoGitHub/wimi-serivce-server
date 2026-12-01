@@ -1,4 +1,4 @@
-package com.example.service.domain.region;
+package com.example.service.domain.travel.region;
 
 import com.amazonaws.services.kms.model.NotFoundException;
 import lombok.RequiredArgsConstructor;

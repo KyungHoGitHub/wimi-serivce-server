@@ -1,4 +1,4 @@
-package com.example.service.domain.region;
+package com.example.service.domain.travel.region;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AccessLevel;
