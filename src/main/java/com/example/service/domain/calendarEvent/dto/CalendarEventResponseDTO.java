@@ -37,7 +37,7 @@ public class CalendarEventResponseDTO {
                 .id(calendarEvent.getId())
                 .title(calendarEvent.getTitle())
                 .color(calendarEvent.getColor())
-                .createdBy(calendarEvent.getCreatedBy())
+                .createdBy(calendarEvent.getUserId())
                 .createdAt(calendarEvent.getCreatedAt())
                 .build();
     }
