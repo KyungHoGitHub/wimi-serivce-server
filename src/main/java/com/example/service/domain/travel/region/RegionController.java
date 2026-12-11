@@ -2,6 +2,7 @@ package com.example.service.domain.travel.region;
 
 import com.example.service.common.response.CommonResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,7 @@ public class RegionController {
     private final RegionService regionService;
 
     @Operation(summary = "지역 목록 조회", description= "노출 중인 지역을 정렬 순서대로 반환한다.")
+    @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping()
     public ResponseEntity<CommonResponse<List<RegionResponseDTO>>> getRegionList(){
         return ResponseEntity.status(HttpStatus.OK)
