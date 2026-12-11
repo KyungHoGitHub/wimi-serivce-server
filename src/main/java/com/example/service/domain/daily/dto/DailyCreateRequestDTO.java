@@ -23,6 +23,7 @@ public class DailyCreateRequestDTO {
     Long groupId;
 
 
+    @Schema(hidden = true)
     String createUserId;
 
     @NotBlank(message = "내용은 필수 입니다.")

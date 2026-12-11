@@ -14,12 +14,13 @@ import lombok.experimental.FieldDefaults;
 @Schema(description = "그룹 초대 DTO")
 public class GroupInviteCreateRequestDTO {
 
-    @Schema(description = "초대하는 유저 ID", example = "user_id", required = true)
+    @Schema(description = "초대 받는 유저 ID", example = "user_id", required = true)
     String invitedUserId;
 
-    @Schema(description = "초대 받는 유저 ID", example = "user_id", required = true)
+    @Schema(hidden = true) // 서버에서 토큰 사용자로 설정
     String invitedBy;
 
+    @Schema(description = "그룹 이름", example = "우리 가족")
     String groupName;
 
     @Schema(description = "상태", example = "pending", required = true)
