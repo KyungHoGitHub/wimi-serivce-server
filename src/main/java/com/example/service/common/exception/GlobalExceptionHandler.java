@@ -40,4 +40,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<CommonResponse<Void>> handleFoodSpotNotFound(FoodSpotNotFoundException e){
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(CommonResponse.fail(HttpStatus.NOT_FOUND.value(), e.getMessage()));
     }
+
+    @ExceptionHandler(PlaceNotFoundException.class)
+    public ResponseEntity<CommonResponse<Void>> handlePlaceNotFound(PlaceNotFoundException e){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(CommonResponse.fail(HttpStatus.NOT_FOUND.value(), e.getMessage()));
+    }
+
+    // 엔티티 도메인 검증 실패 (예: 여행 종료일이 시작일보다 빠름)
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<CommonResponse<Void>> handleIllegalArgument(IllegalArgumentException e){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(CommonResponse.fail(HttpStatus.BAD_REQUEST.value(), e.getMessage()));
+    }
 }
