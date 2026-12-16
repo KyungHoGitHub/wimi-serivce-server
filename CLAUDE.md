@@ -35,6 +35,16 @@ MSA 구성 중 **service-server**(서비스 도메인 API 서버, 포트 `8082`)
 
 > 패키지명 오타(`groupApplicaion`, `dailyApplicaion`, `daily/domain/evnet`, `S3Serivce`)는 기존 이름이므로 임의로 고치지 않는다.
 
+### 연동 클라이언트 (앱)
+
+- **모바일 앱(wimi)**: `/Users/yugyeongho/appTest` (Expo/React Native). 이 서버의 주 소비자
+- 앱은 `src/lib/axios.ts`의 `apiClient`로 이 서버를, `authClient`로 별도 인증 서버를 호출한다. 401 응답 시 앱이 인증 서버에서 토큰을 재발급받아 재시도하므로 **인증 실패는 401로 응답**해야 한다
+- 앱은 응답 본문을 `res.data.data`로 읽는다 → `CommonResponse { status, message, data }` 형태를 유지한다. 목록 페이징은 `SliceResponse` (`{ content, hasNext }`)
+- `JwtAuthFilter`는 JWT `sub`를 userId로 넣으므로 컨트롤러에서 `@AuthenticationPrincipal String userId`로 받는다
+- 대응 관계: 서버 `domain/<도메인>` ↔ 앱 `src/api/<도메인>`, `src/hooks/<도메인>` (예외: 서버 `travel/` ↔ 앱 `trip/`)
+- **API 경로·필드명·multipart 여부를 바꾸면 앱 호출부도 함께 확인**하고 영향 범위를 보고한다. 새 API를 만들 때는 앱의 기존 호출 코드(`src/api/...`)를 먼저 확인해 맞춘다
+- 알려진 불일치(2026-12 기준): 앱 `src/api/trip/diary/diary.ts`의 다이어리 생성(`POST /travel/{region}/{city}/diaries`, multipart)·수정(`PUT /diaries/{id}`)에 대응하는 서버 API가 없다. `DiaryController`는 `@RequestMapping("/api") + @PostMapping()`에 `@RequestBody`로 받고 미구현 상태
+
 ## 2. 기술 스택
 
 | 구분 | 내용 |
