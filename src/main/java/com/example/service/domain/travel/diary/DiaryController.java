@@ -1,10 +1,10 @@
 package com.example.service.domain.travel.diary;
 
 import com.example.service.common.response.CommonResponse;
+import com.example.service.common.response.SliceResponse;
 import com.example.service.common.response.SuccessCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -15,8 +15,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @Tag(name = "Diary", description = "여행 다이어리 API")
 @RestController
 @RequestMapping("/api")
@@ -24,12 +22,19 @@ import java.util.List;
 public class DiaryController {
     private final DiaryService diaryService;
 
-    @Operation(summary = "여행 다이어리 목록 조회", description = "장소 코드에 해당하는 여행 다이어리 목록을 반환한다. (미구현: 현재 빈 응답 반환)")
-    @Parameter(name = "placeCode", in = ParameterIn.PATH, description = "장소 코드", example = "bukchon")
+    @Operation(summary = "여행 다이어리 목록 조회",
+            description = "지역·장소 코드에 해당하는 장소에서 로그인한 사용자가 작성한 다이어리 목록을 최신 작성순으로 페이지 단위(Slice)로 반환한다.")
     @ApiResponse(responseCode = "200", description = "조회 성공")
-    @GetMapping("/{placeCode}/diary")
-    public ResponseEntity<CommonResponse<List<DiaryResponseDTO>>> getDiaryList(){
-        return null;
+    @ApiResponse(responseCode = "404", description = "존재하지 않거나 노출되지 않는 지역/장소, 또는 지역에 속하지 않는 장소")
+    @GetMapping("/travel/{regionCode}/{placeCode}/diaries")
+    public ResponseEntity<CommonResponse<SliceResponse<DiarySummaryResponseDTO>>> getDiaryList(
+            @Parameter(description = "지역 코드", example = "seoul") @PathVariable("regionCode") String regionCode,
+            @Parameter(description = "장소 코드", example = "bukchon") @PathVariable("placeCode") String placeCode,
+            @Parameter(description = "페이지 번호 (0부터 시작)", example = "0") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "페이지 크기 (최대 50)", example = "10") @RequestParam(defaultValue = "10") int size,
+            @AuthenticationPrincipal String userId){
+        return ResponseEntity.ok(CommonResponse.success(
+                diaryService.getDiaryList(regionCode, placeCode, userId, page, size)));
     }
 
     @Operation(summary = "여행 다이어리 등록",

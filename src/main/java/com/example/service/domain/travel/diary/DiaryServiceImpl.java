@@ -1,11 +1,16 @@
 package com.example.service.domain.travel.diary;
 
 import com.example.service.common.exception.PlaceNotFoundException;
+import com.example.service.common.response.SliceResponse;
 import com.example.service.domain.s3.S3Serivce;
 import com.example.service.domain.travel.place.Place;
 import com.example.service.domain.travel.place.PlaceRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DiaryServiceImpl implements DiaryService{
     private static final String S3_DIR = "diary";
+    private static final int MAX_PAGE_SIZE = 50;
 
     private final DiaryRepository diaryRepository;
     private final PlaceRepository placeRepository;
@@ -27,9 +33,7 @@ public class DiaryServiceImpl implements DiaryService{
     @Transactional
     public Long createDiary(String regionCode, String placeCode, DiaryRequestDTO requestDTO, String userId) {
         // 1. 해당 지역에 속한 노출 중인 장소인지 확인 (업로드 전에 검증)
-        Place place = placeRepository
-                .findByCodeAndIsActiveTrueAndRegion_CodeAndRegion_IsActiveTrue(placeCode, regionCode)
-                .orElseThrow(() -> new PlaceNotFoundException(regionCode, placeCode));
+        Place place = findActivePlace(regionCode, placeCode);
 
         Template template = requestDTO.getTemplate();
         List<String> uploadedUrls = new ArrayList<>();
@@ -63,6 +67,34 @@ public class DiaryServiceImpl implements DiaryService{
             deleteQuietly(uploadedUrls);
             throw e;
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SliceResponse<DiarySummaryResponseDTO> getDiaryList(String regionCode, String placeCode, String userId,
+                                                              int page, int size) {
+        Place place = findActivePlace(regionCode, placeCode);
+
+        // 최신 작성순, 같은 시각이면 ID 역순으로 순서를 고정
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0),
+                Math.min(Math.max(size, 1), MAX_PAGE_SIZE),
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+
+        Slice<Diary> slice = diaryRepository.findByPlaceAndCreatedBy(place, userId, pageable);
+
+        List<DiarySummaryResponseDTO> content = slice.getContent().stream()
+                .map(DiarySummaryResponseDTO::from)
+                .toList();
+
+        return new SliceResponse<>(content, slice.hasNext());
+    }
+
+    /** 노출 중인 지역에 속한 노출 중인 장소를 찾는다. 없거나 조합이 맞지 않으면 404. */
+    private Place findActivePlace(String regionCode, String placeCode) {
+        return placeRepository
+                .findByCodeAndIsActiveTrueAndRegion_CodeAndRegion_IsActiveTrue(placeCode, regionCode)
+                .orElseThrow(() -> new PlaceNotFoundException(regionCode, placeCode));
     }
 
     /** 파일이 있을 때만 업로드하고 URL을 반환한다. */
