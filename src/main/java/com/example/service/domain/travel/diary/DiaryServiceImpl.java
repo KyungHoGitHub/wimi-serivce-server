@@ -1,5 +1,6 @@
 package com.example.service.domain.travel.diary;
 
+import com.example.service.common.exception.DiaryNotFoundException;
 import com.example.service.common.exception.PlaceNotFoundException;
 import com.example.service.common.response.SliceResponse;
 import com.example.service.domain.s3.S3Serivce;
@@ -88,6 +89,15 @@ public class DiaryServiceImpl implements DiaryService{
                 .toList();
 
         return new SliceResponse<>(content, slice.hasNext());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DiaryResponseDTO getDiary(Long diaryId, String userId) {
+        // 존재 여부와 소유자를 한 번에 확인 (남의 다이어리도 404로 응답해 존재 여부를 숨김)
+        Diary diary = diaryRepository.findByIdAndCreatedBy(diaryId, userId)
+                .orElseThrow(() -> new DiaryNotFoundException(diaryId));
+        return DiaryResponseDTO.from(diary);
     }
 
     /** 노출 중인 지역에 속한 노출 중인 장소를 찾는다. 없거나 조합이 맞지 않으면 404. */

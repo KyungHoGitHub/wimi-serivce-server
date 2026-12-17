@@ -8,4 +8,7 @@ public interface DiaryService {
 
     /** 지역·장소 코드에 해당하는 장소에서 사용자가 작성한 다이어리 목록을 최신순(Slice)으로 반환한다. */
     SliceResponse<DiarySummaryResponseDTO> getDiaryList(String regionCode, String placeCode, String userId, int page, int size);
+
+    /** 사용자 본인의 다이어리 상세를 반환한다. 없거나 본인 것이 아니면 DiaryNotFoundException(404). */
+    DiaryResponseDTO getDiary(Long diaryId, String userId);
 }

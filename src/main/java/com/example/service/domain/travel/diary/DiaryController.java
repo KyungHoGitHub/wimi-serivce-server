@@ -37,6 +37,18 @@ public class DiaryController {
                 diaryService.getDiaryList(regionCode, placeCode, userId, page, size)));
     }
 
+    @Operation(summary = "여행 다이어리 상세 조회",
+            description = "로그인한 사용자가 작성한 다이어리의 상세 정보를 반환한다. 템플릿에 없는 섹션(서브/서드)은 null이다.")
+    @ApiResponse(responseCode = "200", description = "조회 성공")
+    @ApiResponse(responseCode = "400", description = "다이어리 ID 형식이 잘못됨")
+    @ApiResponse(responseCode = "404", description = "다이어리가 없거나 본인이 작성한 다이어리가 아님")
+    @GetMapping("/travel/diaries/{diaryId}")
+    public ResponseEntity<CommonResponse<DiaryResponseDTO>> getDiary(
+            @Parameter(description = "다이어리 ID", example = "1") @PathVariable("diaryId") Long diaryId,
+            @AuthenticationPrincipal String userId){
+        return ResponseEntity.ok(CommonResponse.success(diaryService.getDiary(diaryId, userId)));
+    }
+
     @Operation(summary = "여행 다이어리 등록",
             description = "지역·장소 코드에 해당하는 장소에 여행 다이어리를 등록한다. (multipart/form-data) 이미지는 서버에서 S3에 업로드하며, 템플릿에 없는 섹션(서브/서드)은 저장·업로드하지 않는다.")
     @ApiResponse(responseCode = "201", description = "등록 성공")
