@@ -11,4 +11,10 @@ public interface DiaryService {
 
     /** 사용자 본인의 다이어리 상세를 반환한다. 없거나 본인 것이 아니면 DiaryNotFoundException(404). */
     DiaryResponseDTO getDiary(Long diaryId, String userId);
+
+    /** 사용자 본인의 다이어리를 수정하고 수정된 상세를 반환한다. 없거나 본인 것이 아니면 404. */
+    DiaryResponseDTO updateDiary(Long diaryId, DiaryUpdateRequestDTO requestDTO, String userId);
+
+    /** 사용자 본인의 다이어리를 삭제한다. 이미지는 커밋 후 S3에서 삭제한다. 없거나 본인 것이 아니면 404. */
+    void deleteDiary(Long diaryId, String userId);
 }

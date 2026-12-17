@@ -49,6 +49,35 @@ public class DiaryController {
         return ResponseEntity.ok(CommonResponse.success(diaryService.getDiary(diaryId, userId)));
     }
 
+    @Operation(summary = "여행 다이어리 수정",
+            description = "로그인한 사용자가 작성한 다이어리를 수정한다. (multipart/form-data) "
+                    + "텍스트·날짜·템플릿은 전체 값을 보낸다. 이미지는 섹션별로 새 파일을 보내면 교체, "
+                    + "remove*Image=true면 삭제, 둘 다 없으면 유지한다. 템플릿에서 빠진 섹션은 내용과 이미지가 비워진다.")
+    @ApiResponse(responseCode = "200", description = "수정 성공 (수정된 상세 반환)")
+    @ApiResponse(responseCode = "400", description = "필수값 누락, 종료일이 시작일보다 빠름, ID 형식 오류 등 잘못된 요청")
+    @ApiResponse(responseCode = "404", description = "다이어리가 없거나 본인이 작성한 다이어리가 아님")
+    @PutMapping(value = "/travel/diaries/{diaryId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CommonResponse<DiaryResponseDTO>> updateDiary(
+            @Parameter(description = "다이어리 ID", example = "1") @PathVariable("diaryId") Long diaryId,
+            @Valid @ModelAttribute DiaryUpdateRequestDTO requestDTO,
+            @AuthenticationPrincipal String userId){
+        return ResponseEntity.ok(CommonResponse.of(SuccessCode.DIARY_UPDATED,
+                diaryService.updateDiary(diaryId, requestDTO, userId)));
+    }
+
+    @Operation(summary = "여행 다이어리 삭제",
+            description = "로그인한 사용자가 작성한 다이어리를 삭제한다. 첨부 이미지는 삭제가 확정된 뒤 S3에서 함께 삭제한다.")
+    @ApiResponse(responseCode = "200", description = "삭제 성공")
+    @ApiResponse(responseCode = "400", description = "다이어리 ID 형식이 잘못됨")
+    @ApiResponse(responseCode = "404", description = "다이어리가 없거나 본인이 작성한 다이어리가 아님")
+    @DeleteMapping("/travel/diaries/{diaryId}")
+    public ResponseEntity<CommonResponse<Void>> deleteDiary(
+            @Parameter(description = "다이어리 ID", example = "1") @PathVariable("diaryId") Long diaryId,
+            @AuthenticationPrincipal String userId){
+        diaryService.deleteDiary(diaryId, userId);
+        return ResponseEntity.ok(CommonResponse.of(SuccessCode.DIARY_DELETED, null));
+    }
+
     @Operation(summary = "여행 다이어리 등록",
             description = "지역·장소 코드에 해당하는 장소에 여행 다이어리를 등록한다. (multipart/form-data) 이미지는 서버에서 S3에 업로드하며, 템플릿에 없는 섹션(서브/서드)은 저장·업로드하지 않는다.")
     @ApiResponse(responseCode = "201", description = "등록 성공")
